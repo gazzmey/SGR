@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>Tu código para crear una contraseña nueva</title>
+<!--
+  Correo del código de recuperación.
+  Escrito con tablas y estilos en línea porque Gmail, Outlook y los clientes
+  de teléfono ignoran casi todo el CSS de una hoja de estilos. El escudo va
+  adjunto dentro del mismo correo (cid:escudo), así no depende de que el
+  servidor sea visible desde afuera ni de que el lector cargue imágenes.
+-->
+<style>
+  @media (max-width: 620px) {
+    .marco { width: 100% !important; }
+    .pad { padding-left: 24px !important; padding-right: 24px !important; }
+    .codigo { font-size: 32px !important; letter-spacing: 8px !important; }
+  }
+</style>
+</head>
+<body style="margin:0; padding:0; background-color:#F6F3EF; -webkit-text-size-adjust:100%;">
+
+<!-- Texto de vista previa que muestran las bandejas junto al asunto -->
+<div style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#F6F3EF;">
+  Escríbelo en la pantalla de SGR antes de {{ minutos }} minutos.&#8202;&#847;&#8202;&#847;&#8202;&#847;&#8202;&#847;&#8202;&#847;&#8202;&#847;&#8202;&#847;&#8202;&#847;&#8202;&#847;
+</div>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F6F3EF;">
+  <tr>
+    <td align="center" style="padding:32px 12px;">
+
+      <table role="presentation" class="marco" width="560" cellpadding="0" cellspacing="0" border="0" style="width:560px; max-width:560px; background-color:#FFFFFF; border:1px solid #E7E0DA; border-radius:12px; overflow:hidden;">
+
+        <!-- Banda institucional -->
+        <tr>
+          <td class="pad" style="background-color:#750D12; padding:22px 36px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                {% if con_escudo %}
+                <td valign="middle" style="padding-right:14px;">
+                  <img src="cid:escudo" width="34" height="36" alt="" style="display:block; border:0;">
+                </td>
+                {% endif %}
+                <td valign="middle" style="font-family:Arial, Helvetica, sans-serif; color:#FFFFFF;">
+                  <div style="font-size:16px; font-weight:bold; line-height:20px;">Sistema de Gestión de Resultados</div>
+                  <div style="font-size:13px; line-height:18px; color:#F6D8D9;">Delegaciones municipales de La Serena</div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Saludo -->
+        <tr>
+          <td class="pad" style="padding:36px 36px 8px 36px; font-family:Arial, Helvetica, sans-serif; color:#1E1715;">
+            <h1 style="margin:0 0 14px 0; font-size:22px; line-height:28px; font-weight:bold; color:#1E1715;">Crea una contraseña nueva</h1>
+            <p style="margin:0; font-size:15px; line-height:23px; color:#544A46;">
+              Hola {{ nombre }}: pediste cambiar la contraseña de tu cuenta.
+              Escribe este código en la pantalla de SGR para continuar.
+            </p>
+          </td>
+        </tr>
+
+        <!-- Código -->
+        <tr>
+          <td class="pad" style="padding:24px 36px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FBEFF0; border:1px solid #F6D8D9; border-radius:10px;">
+              <tr>
+                <td align="center" style="padding:22px 12px 8px 12px; font-family:Arial, Helvetica, sans-serif; font-size:13px; line-height:18px; color:#750D12;">
+                  Tu código
+                </td>
+              </tr>
+              <tr>
+                <td align="center" style="padding:0 12px 22px 12px;">
+                  <span class="codigo" style="font-family:'Courier New', Courier, monospace; font-size:40px; line-height:48px; font-weight:bold; letter-spacing:12px; color:#4D0C10; margin-right:-12px;">{{ codigo }}</span>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Condiciones -->
+        <tr>
+          <td class="pad" style="padding:0 36px 8px 36px; font-family:Arial, Helvetica, sans-serif;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td width="22" valign="top" style="padding:3px 0 10px 0;"><div style="width:8px; height:8px; margin-top:5px; border-radius:4px; background-color:#AD0000;"></div></td>
+                <td style="padding:3px 0 10px 0; font-size:14px; line-height:21px; color:#544A46;">Vence en <strong style="color:#1E1715;">{{ minutos }} minutos</strong>.</td>
+              </tr>
+              <tr>
+                <td width="22" valign="top" style="padding:0 0 10px 0;"><div style="width:8px; height:8px; margin-top:5px; border-radius:4px; background-color:#AD0000;"></div></td>
+                <td style="padding:0 0 10px 0; font-size:14px; line-height:21px; color:#544A46;">Sirve <strong style="color:#1E1715;">una sola vez</strong>.</td>
+              </tr>
+              <tr>
+                <td width="22" valign="top" style="padding:0 0 10px 0;"><div style="width:8px; height:8px; margin-top:5px; border-radius:4px; background-color:#AD0000;"></div></td>
+                <td style="padding:0 0 10px 0; font-size:14px; line-height:21px; color:#544A46;">Tienes <strong style="color:#1E1715;">{{ intentos }} intentos</strong> para escribirlo bien.</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Aviso de seguridad -->
+        <tr>
+          <td class="pad" style="padding:16px 36px 32px 36px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FBF9F7; border-left:3px solid #D2C8C1;">
+              <tr>
+                <td style="padding:14px 16px; font-family:Arial, Helvetica, sans-serif; font-size:13px; line-height:20px; color:#6F6460;">
+                  <strong style="color:#544A46;">¿No lo pediste?</strong> No hagas nada: sin este código nadie puede cambiar tu contraseña.
+                  Nunca te pediremos este código por teléfono ni por otro correo.
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Pie -->
+        <tr>
+          <td class="pad" style="padding:18px 36px; border-top:1px solid #E7E0DA; background-color:#FBF9F7; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:18px; color:#6F6460;">
+            Correo automático del Sistema de Gestión de Resultados. No respondas a este mensaje.
+          </td>
+        </tr>
+
+      </table>
+
+    </td>
+  </tr>
+</table>
+</body>
+</html>

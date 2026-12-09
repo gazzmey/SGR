@@ -1,0 +1,11 @@
+{% autoescape off %}Hola {{ nombre }}:
+
+Tu código para crear una contraseña nueva es {{ codigo }}.
+
+Vence en {{ minutos }} minutos y sirve una sola vez. Tienes {{ intentos }} intentos para escribirlo.
+
+Si no pediste este código, no hagas nada: sin él, nadie puede cambiar tu contraseña.
+
+Sistema de Gestión de Resultados
+Delegaciones municipales de La Serena
+{% endautoescape %}

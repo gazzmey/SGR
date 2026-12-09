@@ -26,7 +26,11 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.views import LoginView, LogoutView
-from django.core.mail import send_mail
+from email.mime.image import MIMEImage
+
+from django.contrib.staticfiles import finders
+from django.core.mail import EmailMultiAlternatives
+from django.template.loader import render_to_string
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.views.decorators.http import require_POST
@@ -137,26 +141,42 @@ def _enviar(usuario, registro):
     """
     Manda el correo con el código.
 
+    Va en dos versiones dentro del mismo mensaje: una con diseño (HTML) y
+    otra de texto simple para los lectores que no muestran HTML. El escudo
+    viaja adjunto en el correo (``cid:escudo``) y no como un enlace al
+    servidor, así se ve aunque el lector bloquee las imágenes externas.
+
     Con el backend de consola —el de desarrollo— el código aparece en la
     terminal donde corre ``runserver``. Es el mismo código real: no hay una
     rama distinta para desarrollo.
     """
-    send_mail(
+    ruta_escudo = finders.find("sgr/img/escudo_correo.png")
+    contexto = {
+        "nombre": usuario.get_full_name() or usuario.get_username(),
+        "codigo": registro.codigo,
+        "minutos": CodigoRecuperacion.VIGENCIA_MINUTOS,
+        "intentos": CodigoRecuperacion.INTENTOS_MAXIMOS,
+        "con_escudo": bool(ruta_escudo),
+    }
+    correo = EmailMultiAlternatives(
         subject="SGR · tu código para crear una contraseña nueva",
-        message=(
-            f"Hola {usuario.get_full_name() or usuario.get_username()}:\n\n"
-            f"Tu código para crear una contraseña nueva es {registro.codigo}.\n\n"
-            f"Vence en {CodigoRecuperacion.VIGENCIA_MINUTOS} minutos y sirve "
-            "una sola vez. Tienes tres intentos para escribirlo.\n\n"
-            "Si no pediste este código, no hagas nada: sin él, nadie puede "
-            "cambiar tu contraseña.\n\n"
-            "Sistema de Gestión de Resultados\n"
-            "Delegaciones municipales de La Serena\n"
-        ),
+        body=render_to_string("cuenta/correo_codigo.txt", contexto),
         from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[usuario.email],
-        fail_silently=True,
+        to=[usuario.email],
     )
+    correo.attach_alternative(
+        render_to_string("cuenta/correo_codigo.html", contexto), "text/html"
+    )
+    if ruta_escudo:
+        # "related" deja la imagen ligada al HTML en vez de mostrarla como
+        # un adjunto más al pie del correo.
+        correo.mixed_subtype = "related"
+        with open(ruta_escudo, "rb") as archivo:
+            escudo = MIMEImage(archivo.read(), _subtype="png")
+        escudo.add_header("Content-ID", "<escudo>")
+        escudo.add_header("Content-Disposition", "inline", filename="escudo.png")
+        correo.attach(escudo)
+    correo.send(fail_silently=True)
 
 
 # =========================================================================
